@@ -6,8 +6,18 @@
 ///////////////////////////////////////////////////////////////////////////////////
 
 #include <Mouse.h>
-#include <Keyboard.h> 
+#include <Joystick.h> // MHeironimus Joystick library required
 
+// Define the Joystick object (6 buttons, no axes, to avoid conflict with Mouse.move)
+Joystick_ Joystick(
+  0x04,        // HID Report ID 
+  JOYSTICK_TYPE_GAMEPAD, 
+  6,           // Button Count: 6
+  0,           // Hat Switch Count
+  false, false, false, // Axes set to false
+  false, false, false, 
+  false, false, false, false
+);
 // --- SPINNER PINS ---
 #define Spin_A 2 
 #define Spin_B 3 
@@ -27,11 +37,11 @@ void doEncoderRising_A();
 // ===============================================
 // ** 6 BUTTON DEFINITIONS (Confirmed Pins) **
 // ===============================================
-const int BUTTON_1_PIN = 4;  
-const int BUTTON_2_PIN = 5;  
-const int BUTTON_3_PIN = 6;  
-const int BUTTON_4_PIN = 7;  
-const int BUTTON_5_PIN = 10; 
+const int BUTTON_1_PIN = 4;
+const int BUTTON_2_PIN = 5;
+const int BUTTON_3_PIN = 6;
+const int BUTTON_4_PIN = 7;
+const int BUTTON_5_PIN = 10;
 const int BUTTON_6_PIN = 15; // A1
 
 // State variables and pins array
@@ -41,7 +51,7 @@ const int buttonPins[6] = {BUTTON_1_PIN, BUTTON_2_PIN, BUTTON_3_PIN, BUTTON_4_PI
 
 // Debouncing timing
 long lastDebounceTime = 0; 
-long debounceDelay = 50; 
+long debounceDelay = 1; 
 
 ///////////////////////////////////////////////////////////////////////////////////
 // Setup
@@ -62,7 +72,7 @@ void setup()
     start_ms=millis();
     // Initialize USB peripherals
     Mouse.begin(); 
-    Keyboard.begin(); 
+    Joystick.begin(); 
 }
 
 
@@ -113,30 +123,14 @@ void loop()
                 buttonState[i] = reading; 
 
                 if (buttonState[i] == LOW) {
-                    // *** ACTION FOR BUTTON PRESSED ***
-                    if (i == 0) {
-                        Mouse.press(MOUSE_LEFT);     // Button 1 (Pin 4) - Left Click
-                    } else if (i == 1) {
-                        Mouse.press(MOUSE_RIGHT);    // Button 2 (Pin 5) - Right Click
-                    } else if (i == 2) {
-                        Keyboard.press('a');         // Button 3 (Pin 6) - REPLACE 'a'
-                    } else if (i == 3) {
-                        Keyboard.press('b');         // Button 4 (Pin 7) - REPLACE 'b'
-                    } else if (i == 4) {
-                        Keyboard.press('e');         // Button 5 (Pin 10) - REPLACE 'e'
-                    } else if (i == 5) {
-                        Keyboard.press('f');         // Button 6 (Pin 15/A1) - REPLACE 'f'
-                    }
+                    // *** ACTION FOR BUTTON PRESSED: USE JOYSTICK ***
+                    Joystick.setButton(i, true); 
                 } 
                 else {
-                    // *** ACTION FOR BUTTON RELEASED ***
-                    if (i == 0) Mouse.release(MOUSE_LEFT);
-                    else if (i == 1) Mouse.release(MOUSE_RIGHT);
-                    else if (i == 2) Keyboard.release('a');     // Button 3 (Pin 6) - REPLACE 'a'
-                    else if (i == 3) Keyboard.release('b');     // Button 4 (Pin 7) - REPLACE 'b'
-                    else if (i == 4) Keyboard.release('e');     // Button 5 (Pin 10) - REPLACE 'e'
-                    else if (i == 5) Keyboard.release('f');     // Button 6 (Pin 15/A1) - REPLACE 'f'
+                    // *** ACTION FOR BUTTON RELEASED: USE JOYSTICK ***
+                    Joystick.setButton(i, false);
                 }
+                // Joystick.sendReport() REMOVED to fix compilation error.
             }
         }
     }
