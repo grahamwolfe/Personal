@@ -136,3 +136,34 @@ void loop()
                     else if (i == 3) Keyboard.release('b');     // Button 4 (Pin 7) - REPLACE 'b'
                     else if (i == 4) Keyboard.release('e');     // Button 5 (Pin 10) - REPLACE 'e'
                     else if (i == 5) Keyboard.release('f');     // Button 6 (Pin 15/A1) - REPLACE 'f'
+                }
+            }
+        }
+    }
+
+    // Save current readings for the next loop
+    for (int i = 0; i < 6; i++) {
+        lastButtonState[i] = currentReadings[i];
+    }
+}
+
+// ===================================
+// --- INTERRUPT FUNCTION ---
+// ===================================
+// This handles the encoder movement and detects direction.
+void doEncoderRising_A()
+{
+    noInterrupts(); 
+    AB_Pins = PIND & D2D3Mask;
+    // PIND: Port D contains Pins 0-4. D2D3Mask checks Pins 2 and 3.
+    // If Pin 2 and Pin 3 are both HIGH (0b00000011), it's one direction.
+    if (AB_Pins == D2D3Mask) 
+    {
+        encoderPos++;
+    }
+    else // Otherwise, it's the other direction.
+    {
+        encoderPos--;
+    }
+    interrupts(); 
+}
